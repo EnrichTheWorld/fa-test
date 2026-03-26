@@ -1,66 +1,113 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import * as commonStyles from "./styles/page.css";
+
+import FormScreen from "./components/FormScreen";
+import TypeScreen from "./components/TypeScreen";
+import SurveyScreen from "./components/SurveyScreen";
+import LoadingScreen from "./components/LoadingScreen";
+import ResultScreen from "./components/ResultScreen";
+
+import { results } from "./data/constants";
+
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmcSb4vz1vQ3MjU2_z__bGmGB0WUGBmh9V78oYmJLN_ZbKv_4VwCxGDjgyAek42rvf/exec";
+
+export type ScreenType = "form" | "type" | "survey" | "loading" | "result";
+
+export interface UserData {
+  name: string;
+  gender: string;
+  age: string;
+  phone: string;
+  email: string;
+  privacyConsent: boolean;
+  marketingConsent: boolean;
+}
 
 export default function Home() {
+  const [screen, setScreen] = useState<ScreenType>("form");
+  const [userData, setUserData] = useState<UserData | null>(null);
+
+  const [typeScore, setTypeScore] = useState(0);
+  
+  const [finalResult, setFinalResult] = useState<{icon: string, name: string, desc: string} | null>(null);
+
+  const handleFormSubmit = (data: UserData) => {
+    setUserData(data);
+    setScreen("type");
+  };
+
+  const handleTypeSubmit = (score: number) => {
+    setTypeScore(score);
+    setScreen("survey");
+  };
+
+  const handleSurveySubmit = (answers: Record<string, any>) => {
+    submitData(typeScore, answers);
+  };
+
+  const submitData = async (score: number, answers: Record<string, any>) => {
+    setScreen("loading");
+
+    const resultObj = results.find(r => score >= r.min && score <= r.max) || results[0];
+    setFinalResult(resultObj);
+
+    const payload = {
+      ...userData,
+      typeScore: score,
+      resultName: resultObj.name,
+      surveyAnswers: answers
+    };
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    } catch (e) {
+      console.error("fetch error:", e);
+    } finally {
+      // Regardless of success or error (like CORS opaque response), we show the result.
+      setScreen("result");
+    }
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className={commonStyles.container}>
+      <AnimatePresence mode="wait">
+        <motion.div
+            key={screen}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.3 }}
+            style={{ width: "100%", display: "flex", flexDirection: "column", flex: 1 }}
           >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+          {screen === "form" && <FormScreen onSubmit={handleFormSubmit} />}
+          {screen === "type" && (
+            <TypeScreen 
+              onSubmit={handleTypeSubmit} 
+              onPrev={() => setScreen("form")} 
             />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          )}
+          {screen === "survey" && (
+            <SurveyScreen 
+              onSubmit={handleSurveySubmit} 
+              onPrev={() => setScreen("type")} 
+            />
+          )}
+          {screen === "loading" && <LoadingScreen />}
+          {screen === "result" && finalResult && (
+            <ResultScreen 
+              icon={finalResult.icon} 
+              name={finalResult.name} 
+              desc={finalResult.desc} 
+            />
+          )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
