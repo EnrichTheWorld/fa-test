@@ -17,7 +17,7 @@ export const scaleGroup = style({
 });
 
 export const scaleTitle = style({
-  fontSize: '14px',
+  fontSize: '18px',
   marginBottom: '8px',
   fontWeight: 'bold',
 });
@@ -30,7 +30,7 @@ export const scaleButtons = style({
 export const scaleBtn = style({
   flex: 1,
   padding: '10px 0',
-  fontSize: '13px',
+  fontSize: '17px',
   background: vars.colors.btnBg,
   border: 'none',
   borderRadius: '6px',
