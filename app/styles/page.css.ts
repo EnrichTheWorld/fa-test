@@ -40,7 +40,7 @@ export const btn = style({
   border: 'none',
   padding: '15px',
   borderRadius: '10px',
-  fontSize: '16px',
+  fontSize: '18px',
   fontWeight: 'bold',
   cursor: 'pointer',
   marginTop: '15px',
@@ -81,7 +81,7 @@ export const backBtn = style({
 });
 
 export const questionText = style({
-  fontSize: '18px',
+  fontSize: '22px',
   marginBottom: '15px',
   wordBreak: 'keep-all',
   lineHeight: 1.4,
@@ -94,7 +94,7 @@ export const answerBtn = style({
   border: 'none',
   padding: '15px',
   borderRadius: '10px',
-  fontSize: '14px',
+  fontSize: '18px',
   cursor: 'pointer',
   marginBottom: '10px',
   transition: '0.2s',

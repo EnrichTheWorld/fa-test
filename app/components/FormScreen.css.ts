@@ -84,3 +84,16 @@ export const link = style({
   textDecoration: 'underline',
   fontWeight: 'bold',
 });
+
+export const checkAllGroup = style({
+  paddingBottom: '10px',
+  borderBottom: `1px solid ${vars.colors.border}`,
+  marginBottom: '15px',
+});
+
+export const checkAllLabel = style({
+  fontWeight: 'bold',
+  color: vars.colors.primary,
+  fontSize: '15px',
+  cursor: 'pointer',
+});

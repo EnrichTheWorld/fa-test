@@ -23,6 +23,14 @@ export default function FormScreen({ onSubmit }: FormScreenProps) {
     setPhone(val);
   };
 
+  const handleCheckAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const checked = e.target.checked;
+    setPrivacyConsent(checked);
+    setMarketingConsent(checked);
+  };
+
+  const isAllChecked = privacyConsent && marketingConsent;
+
   const validateAndSubmit = () => {
     const newErrors: Record<string, boolean> = {};
 
@@ -141,6 +149,17 @@ export default function FormScreen({ onSubmit }: FormScreenProps) {
         )}
       </div>
 
+      <div className={`${styles.checkboxGroup} ${styles.checkAllGroup}`}>
+        <input
+          type="checkbox"
+          id="check-all-consent"
+          checked={isAllChecked}
+          onChange={handleCheckAll}
+        />
+        <label htmlFor="check-all-consent" className={styles.checkAllLabel}>
+          약관 전체 동의
+        </label>
+      </div>
       <div className={styles.checkboxGroup}>
         <input
           type="checkbox"
@@ -149,7 +168,7 @@ export default function FormScreen({ onSubmit }: FormScreenProps) {
           onChange={(e) => setPrivacyConsent(e.target.checked)}
         />
         <label htmlFor="privacy-consent" className={styles.checkboxLabel}>
-          [필수] <a href="https://campaign.forourclimate.org/festa_agreement1" target="_blank" rel="noreferrer" className={styles.link}>설문을 위한 개인정보수집이용동의</a>
+          [필수] <a href="https://campaign.forourclimate.org/festa_agreement1" target="_blank" rel="noreferrer" className={styles.link}>개인정보수집이용동의</a>
         </label>
       </div>
       <div className={styles.checkboxGroup}>
