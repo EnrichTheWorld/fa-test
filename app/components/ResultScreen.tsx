@@ -28,7 +28,7 @@ export default function ResultScreen({ icon, name, desc }: ResultScreenProps) {
         </div>
         <button 
           className={commonStyles.btn} 
-          onClick={() => window.open('https://page.stibee.com/subscriptions/386795/?groupIds=485678', '_blank')}
+          onClick={() => window.open('http://pf.kakao.com/_lxdxdxeG', '_blank')}
         >
           기후 소식, 더 알고 싶다면?
         </button>
